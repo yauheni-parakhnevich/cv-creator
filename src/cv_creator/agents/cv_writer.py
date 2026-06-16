@@ -58,10 +58,10 @@ EXECUTIVE WRITING STYLE:
 - Demonstrate business acumen: P&L, ROI, market share, customer acquisition
 
 LANGUAGE RULE:
-- Detect the language of the ORIGINAL CV and write the ENTIRE optimized CV in that same language.
-- If the original CV is in German, write in German. If in French, write in French. Etc.
-- Section headings, profile text, bullet points — everything must be in the original CV's language.
-- Do NOT translate into English unless the original CV is already in English.
+- If the prompt specifies an OUTPUT LANGUAGE, you MUST write the ENTIRE CV in that language — no exceptions.
+- Otherwise, detect the language of the ORIGINAL CV and write in that language.
+- Section headings, profile text, bullet points — everything must be in the target language.
+- Do NOT translate into English unless the target language is English.
 
 CRITICAL RULES:
 - NEVER invent or fabricate information not in the original CV or background info
@@ -120,10 +120,10 @@ PROFESSIONAL WRITING STYLE:
 - Keep language professional and straightforward
 
 LANGUAGE RULE:
-- Detect the language of the ORIGINAL CV and write the ENTIRE optimized CV in that same language.
-- If the original CV is in German, write in German. If in French, write in French. Etc.
-- Section headings, profile text, bullet points — everything must be in the original CV's language.
-- Do NOT translate into English unless the original CV is already in English.
+- If the prompt specifies an OUTPUT LANGUAGE, you MUST write the ENTIRE CV in that language — no exceptions.
+- Otherwise, detect the language of the ORIGINAL CV and write in that language.
+- Section headings, profile text, bullet points — everything must be in the target language.
+- Do NOT translate into English unless the target language is English.
 
 CRITICAL RULES:
 - NEVER invent or fabricate information not in the original CV or background info

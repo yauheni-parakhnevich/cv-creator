@@ -484,6 +484,8 @@ class TestRunCvOptimization:
     @pytest.mark.asyncio
     async def test_happy_path(self, tmp_path):
         output_path = str(tmp_path / "cv.pdf")
+        # The workflow is expected to produce the output file
+        Path(output_path).touch()
 
         mock_workflow = MagicMock()
 

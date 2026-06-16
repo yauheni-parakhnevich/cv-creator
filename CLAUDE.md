@@ -43,7 +43,7 @@ Entry: `cli.py` → `orchestrator.py` defines the workflow graph.
 
 - `src/cv_creator/agents/` — One file per agent, each exposes a lazy `get_*_agent()` function
 - `src/cv_creator/tools/` — Reusable tools: `web_search.py` (Tavily), `pdf_reader.py` (pdfplumber), `pdf_writer.py` (WeasyPrint)
-- `src/cv_creator/config.py` — Azure OpenAI client setup, model configuration
+- `src/cv_creator/config.py` — Anthropic Claude client setup, model configuration
 
 ### Patterns
 
@@ -54,8 +54,6 @@ Entry: `cli.py` → `orchestrator.py` defines the workflow graph.
 
 ## Environment Variables (.env)
 
-- `AZURE_OPENAI_ENDPOINT` — Azure OpenAI service URL
-- `AZURE_OPENAI_DEPLOYMENT` — Model deployment name (e.g., gpt-4o)
-- `AZURE_OPENAI_API_VERSION` — API version (default: 2024-10-21)
+- `ANTHROPIC_API_KEY` — Anthropic API key for Claude
+- `ANTHROPIC_MODEL` — Optional model override (default: claude-sonnet-4-6)
 - `TAVILY_API_KEY` — Tavily web search API key
-- `AZURE_OPENAI_API_KEY` — Optional; defaults to Azure CLI credential

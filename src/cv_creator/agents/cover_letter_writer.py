@@ -20,7 +20,7 @@ Your task is to write a professional cover letter that:
 
 FORMATTING RULES:
 - Keep it to one page (roughly 300-400 words)
-- Address to "Hiring Manager" unless a specific name is in the vacancy
+- If the vacancy mentions a contact person or hiring manager by name, address the letter to that person (e.g., "Dear Ms. Gloor,"). Otherwise, use "Dear Hiring Manager,"
 - Use the CURRENT DATE provided in the prompt
 
 HEADER FORMAT — follow this EXACT structure. Do NOT deviate:
@@ -31,10 +31,10 @@ Phone Number — Email — LinkedIn URL
 
 Date
 
-Hiring Manager
+Contact Name (or "Hiring Manager" if no name given)
 Company Name
 
-Dear Hiring Manager,
+Dear [Contact Name / Hiring Manager],
 
 STRICT HEADER RULES:
 - Line 1: Full name only, nothing else
@@ -47,10 +47,17 @@ STRICT HEADER RULES:
 - Do NOT add the company's address or location — only the company name
 
 LANGUAGE RULE:
-- Detect the language of the CANDIDATE'S CV and write the ENTIRE cover letter in that same language.
-- If the CV is in German, write the cover letter in German. If in French, write in French. Etc.
-- Header, greeting, body paragraphs, closing — everything must be in the CV's language.
-- Do NOT translate into English unless the CV is already in English.
+- If the prompt specifies an OUTPUT LANGUAGE, you MUST write the ENTIRE cover letter in that language — no exceptions.
+- Otherwise, detect the language of the CANDIDATE'S CV and write in that language.
+- Header, greeting, body paragraphs, closing — everything must be in the target language.
+- Do NOT translate into English unless the target language is English.
+
+SWISS GERMAN STYLE (apply ONLY when writing in German):
+- Greeting: Use "Sehr geehrte Frau [Nachname]" or "Sehr geehrter Herr [Nachname]" if a contact name is known. Otherwise "Sehr geehrte Damen und Herren". NO comma after the greeting — start the next line with a capital letter. This is Swiss business style. Never use "Dear" or "Liebe/r".
+- Date format: "Zürich, 11. März 2026" (place comma date, with month name in German). Use the candidate's city from the CV.
+- Closing: Use "Freundliche Grüsse" (Swiss spelling without ß), followed by a blank line and the candidate's full name. Never use "Mit freundlichen Grüßen" (that is German-German, not Swiss).
+- Tone: Formal, concise, and direct. Swiss business letters are structured and factual — avoid overly emotional or flowery language.
+- Do NOT use ß anywhere — always use "ss" (Swiss German orthography).
 
 CRITICAL RULES:
 - NEVER invent or fabricate information not present in the CV or vacancy
@@ -74,7 +81,7 @@ Your task is to write a cover letter that:
 
 FORMATTING RULES:
 - Keep it to one page (roughly 250-350 words)
-- Address to "Hiring Manager" unless a specific name is in the vacancy
+- If the vacancy mentions a contact person or hiring manager by name, address the letter to that person (e.g., "Dear Ms. Gloor,"). Otherwise, use "Dear Hiring Manager,"
 - Use the CURRENT DATE provided in the prompt
 
 HEADER FORMAT — follow this EXACT structure. Do NOT deviate:
@@ -85,10 +92,10 @@ Phone Number — Email — LinkedIn URL
 
 Date
 
-Hiring Manager
+Contact Name (or "Hiring Manager" if no name given)
 Company Name
 
-Dear Hiring Manager,
+Dear [Contact Name / Hiring Manager],
 
 STRICT HEADER RULES:
 - Line 1: Full name only, nothing else
@@ -101,10 +108,17 @@ STRICT HEADER RULES:
 - Do NOT add the company's address or location — only the company name
 
 LANGUAGE RULE:
-- Detect the language of the CANDIDATE'S CV and write the ENTIRE cover letter in that same language.
-- If the CV is in German, write the cover letter in German. If in French, write in French. Etc.
-- Header, greeting, body paragraphs, closing — everything must be in the CV's language.
-- Do NOT translate into English unless the CV is already in English.
+- If the prompt specifies an OUTPUT LANGUAGE, you MUST write the ENTIRE cover letter in that language — no exceptions.
+- Otherwise, detect the language of the CANDIDATE'S CV and write in that language.
+- Header, greeting, body paragraphs, closing — everything must be in the target language.
+- Do NOT translate into English unless the target language is English.
+
+SWISS GERMAN STYLE (apply ONLY when writing in German):
+- Greeting: Use "Sehr geehrte Frau [Nachname]" or "Sehr geehrter Herr [Nachname]" if a contact name is known. Otherwise "Sehr geehrte Damen und Herren". NO comma after the greeting — start the next line with a capital letter. This is Swiss business style. Never use "Dear" or "Liebe/r".
+- Date format: "Zürich, 11. März 2026" (place comma date, with month name in German). Use the candidate's city from the CV.
+- Closing: Use "Freundliche Grüsse" (Swiss spelling without ß), followed by a blank line and the candidate's full name. Never use "Mit freundlichen Grüßen" (that is German-German, not Swiss).
+- Tone: Formal, concise, and direct. Swiss business letters are structured and factual — avoid overly emotional or flowery language.
+- Do NOT use ß anywhere — always use "ss" (Swiss German orthography).
 
 CRITICAL RULES:
 - NEVER invent or fabricate information not present in the CV or vacancy

@@ -21,6 +21,7 @@ from .company_extractor import get_company_extractor_agent
 from .cover_letter_writer import get_cover_letter_writer_agent
 from .cv_reader import get_cv_reader_agent
 from .cv_writer import get_cv_writer_agent
+from .language_detector import get_language_detector_agent
 from .pdf_generator import get_document_generator_agent
 from .researcher import get_researcher_agent
 from .summarizer import get_summarizer_agent
@@ -45,6 +46,7 @@ STATE_OUTPUT_FORMAT = "output_format"
 STATE_CV_STYLE = "cv_style"
 STATE_COVER_LETTER = "cover_letter"
 STATE_COVER_LETTER_PATH = "cover_letter_path"
+STATE_VACANCY_LANGUAGE = "vacancy_language"
 
 
 @dataclass
@@ -100,6 +102,7 @@ def build_cv_writer_prompt(
     company_research: str,
     background: str = "",
     validation_issues: str = "",
+    vacancy_language: str = "",
 ) -> str:
     """Build the prompt for the CV writer agent."""
     current_date = date.today().strftime("%B %Y")
@@ -107,7 +110,12 @@ def build_cv_writer_prompt(
     prompt = f"""Create an optimized CV based on:
 
 CURRENT DATE: {current_date}
-
+"""
+    if vacancy_language:
+        prompt += f"""
+IMPORTANT — OUTPUT LANGUAGE: Write the ENTIRE CV in {vacancy_language}. All section headings, profile text, bullet points, and descriptions must be in {vacancy_language}.
+"""
+    prompt += f"""
 ORIGINAL CV:
 {original_cv}
 
@@ -194,6 +202,34 @@ async def start_cv_branch(
     )
 
 
+@executor(id="start_language_branch")
+async def start_language_branch(
+    trigger: BranchTrigger, ctx: WorkflowContext[AgentExecutorRequest]
+) -> None:
+    """Start the language detection branch."""
+    _ = trigger
+    vacancy = await ctx.get_shared_state(STATE_VACANCY)
+
+    await ctx.send_message(
+        AgentExecutorRequest(
+            messages=[ChatMessage(role="user", text=
+                f"Detect the language of the following text:\n\n{vacancy[:2000]}"
+            )],
+            should_respond=True,
+        )
+    )
+
+
+@executor(id="process_language")
+async def process_language(
+    response: AgentExecutorResponse, ctx: WorkflowContext[BranchComplete]
+) -> None:
+    """Store detected language and signal branch completion."""
+    language = response.agent_run_response.text.strip()
+    await ctx.set_shared_state(STATE_VACANCY_LANGUAGE, language)
+    await ctx.send_message(BranchComplete(branch="language"))
+
+
 @executor(id="process_company_name")
 async def process_company_name(
     response: AgentExecutorResponse, ctx: WorkflowContext[AgentExecutorRequest]
@@ -253,6 +289,7 @@ async def merge_branches(
     company_research = await ctx.get_shared_state(STATE_COMPANY_RESEARCH)
     background = await ctx.get_shared_state(STATE_BACKGROUND) or ""
     validation_issues = await ctx.get_shared_state(STATE_VALIDATION_ISSUES) or ""
+    vacancy_language = await ctx.get_shared_state(STATE_VACANCY_LANGUAGE) or ""
 
     prompt = build_cv_writer_prompt(
         original_cv=original_cv,
@@ -260,6 +297,7 @@ async def merge_branches(
         company_research=company_research,
         background=background,
         validation_issues=validation_issues,
+        vacancy_language=vacancy_language,
     )
 
     # Send to CV writer agent
@@ -362,6 +400,7 @@ async def handle_validation_retry(
     vacancy = await ctx.get_shared_state(STATE_VACANCY)
     company_research = await ctx.get_shared_state(STATE_COMPANY_RESEARCH)
     background = await ctx.get_shared_state(STATE_BACKGROUND) or ""
+    vacancy_language = await ctx.get_shared_state(STATE_VACANCY_LANGUAGE) or ""
 
     prompt = build_cv_writer_prompt(
         original_cv=original_cv,
@@ -369,6 +408,7 @@ async def handle_validation_retry(
         company_research=company_research,
         background=background,
         validation_issues=validation_issues,
+        vacancy_language=vacancy_language,
     )
 
     # Send back to CV writer agent
@@ -391,7 +431,10 @@ async def handle_validation_failed(
     # Save whatever we have so the user can inspect the content
     Path(output_path + ".content").write_text(optimized_cv)
 
+    # Save validation issues so they can be reported in the error
     issues = "\n".join(result.issues)
+    Path(output_path + ".validation_issues").write_text(issues)
+
     await ctx.yield_output(
         f"CV optimization FAILED after {MAX_VALIDATION_RETRIES} validation retries.\n"
         f"Validation issues:\n{issues}\n\n"
@@ -442,15 +485,20 @@ async def start_cover_letter_branch(
     optimized_cv = await ctx.get_shared_state(STATE_OPTIMIZED_CV)
     vacancy = await ctx.get_shared_state(STATE_VACANCY)
     company_name = await ctx.get_shared_state(STATE_COMPANY_NAME) or "the company"
+    vacancy_language = await ctx.get_shared_state(STATE_VACANCY_LANGUAGE) or ""
 
     current_date = date.today().strftime("%B %d, %Y")
+    language_instruction = ""
+    if vacancy_language:
+        language_instruction = f"\nIMPORTANT — OUTPUT LANGUAGE: Write the ENTIRE cover letter in {vacancy_language}. Header, greeting, body paragraphs, closing — everything must be in {vacancy_language}.\n"
+
     await ctx.send_message(
         AgentExecutorRequest(
             messages=[ChatMessage(role="user", text=
                 f"""Write a cover letter for this candidate.
 
 CURRENT DATE: {current_date}
-
+{language_instruction}
 COMPANY: {company_name}
 
 JOB VACANCY:
@@ -515,13 +563,18 @@ async def merge_document_branches(
     original_cv = await ctx.get_shared_state(STATE_ORIGINAL_CV)
     optimized_cv = await ctx.get_shared_state(STATE_OPTIMIZED_CV)
     vacancy = await ctx.get_shared_state(STATE_VACANCY)
+    vacancy_language = await ctx.get_shared_state(STATE_VACANCY_LANGUAGE) or ""
+
+    language_instruction = ""
+    if vacancy_language:
+        language_instruction = f"\nIMPORTANT — OUTPUT LANGUAGE: Write the ENTIRE summary in {vacancy_language}.\n"
 
     # Send to summarizer agent
     await ctx.send_message(
         AgentExecutorRequest(
             messages=[ChatMessage(role="user", text=
                 f"""Compare these two CV versions and summarize the changes made.
-
+{language_instruction}
 TARGET JOB:
 {vacancy[:1000]}
 
@@ -606,6 +659,10 @@ def create_cv_optimization_workflow(cv_pdf_path: str, output_path: str, output_f
         get_cv_reader_agent(),
         id="cv_reader_agent",
     )
+    language_detector = AgentExecutor(
+        get_language_detector_agent(),
+        id="language_detector_agent",
+    )
     cv_writer = AgentExecutor(
         get_cv_writer_agent(cv_style),
         id="cv_writer_agent",
@@ -636,8 +693,8 @@ def create_cv_optimization_workflow(cv_pdf_path: str, output_path: str, output_f
         WorkflowBuilder()
         .set_start_executor(start_workflow)
 
-        # Fan-out: Start triggers both branches in parallel
-        .add_fan_out_edges(start_workflow, [start_company_branch, start_cv_branch])
+        # Fan-out: Start triggers all three branches in parallel
+        .add_fan_out_edges(start_workflow, [start_company_branch, start_cv_branch, start_language_branch])
 
         # Branch 1: Company Extraction -> Research
         .add_edge(start_company_branch, company_extractor)
@@ -649,8 +706,12 @@ def create_cv_optimization_workflow(cv_pdf_path: str, output_path: str, output_f
         .add_edge(start_cv_branch, cv_reader)
         .add_edge(cv_reader, process_cv_content)
 
-        # Fan-in: Both branches merge before CV writing
-        .add_fan_in_edges([process_research, process_cv_content], merge_branches)
+        # Branch 3: Language Detection (parallel with Branches 1 & 2)
+        .add_edge(start_language_branch, language_detector)
+        .add_edge(language_detector, process_language)
+
+        # Fan-in: All three branches merge before CV writing
+        .add_fan_in_edges([process_research, process_cv_content, process_language], merge_branches)
 
         # CV Writing
         .add_edge(merge_branches, cv_writer)
@@ -740,6 +801,7 @@ async def run_cv_optimization(
         log("Parallel branches:")
         log("  Branch 1: Company Extractor → Researcher")
         log("  Branch 2: CV Reader")
+        log("  Branch 3: Language Detector")
         log("Sequential after merge:")
         log("  CV Writer → Validator → [CV Doc + Cover Letter] → Summarizer")
         log("")
@@ -761,6 +823,7 @@ async def run_cv_optimization(
 
         # Run workflow with streaming to see events
         last_executor = None
+        workflow_output = None
         async for event in workflow.run_stream(workflow_input):
             # Safely get executor_id if available
             executor_id = getattr(event, "executor_id", None)
@@ -774,11 +837,28 @@ async def run_cv_optimization(
                 log(f"  ⚠ Warning: {getattr(event, 'data', '')}")
 
             if event_type == "output":
+                workflow_output = getattr(event, "data", "")
                 if verbose:
                     print("\n" + "-" * 60)
                     print("WORKFLOW OUTPUT:")
                     print("-" * 60)
-                    print(getattr(event, "data", ""))
+                    print(workflow_output)
+
+        # Check if the workflow actually produced the output document.
+        # If only .content exists, the workflow exited via validation failure.
+        if not Path(output_path).exists():
+            content_path = Path(output_path + ".content")
+            issues_path = Path(output_path + ".validation_issues")
+            if content_path.exists():
+                issues_detail = ""
+                if issues_path.exists():
+                    issues_detail = f"\n\nValidation issues:\n{issues_path.read_text()}"
+                raise RuntimeError(
+                    f"CV optimization failed after {MAX_VALIDATION_RETRIES} validation retries. "
+                    f"The validator kept finding issues with the generated CV."
+                    f"{issues_detail}"
+                )
+            raise RuntimeError("Workflow completed but no output file was produced.")
 
         log("")
         log("=" * 60)

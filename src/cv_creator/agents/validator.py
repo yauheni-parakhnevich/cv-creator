@@ -1,6 +1,7 @@
 """Validator Agent - Checks CV for hallucinations and verifies facts."""
 
 import json
+import re
 
 from agent_framework import ChatAgent
 from pydantic import BaseModel
@@ -32,12 +33,24 @@ Your job is to verify that:
 5. All projects and achievements are based on the source materials
 6. No fabricated or exaggerated information has been added
 
-IMPORTANT: Rewording, reorganizing, and emphasizing information is ALLOWED. Only flag issues where:
-- Completely new skills/technologies are added that weren't in ANY source material
-- Job titles or company names are changed
-- Dates are altered
-- New experiences or qualifications are invented (not in any source)
-- Achievements are significantly exaggerated beyond reasonable rewording
+IMPORTANT: Be LENIENT. The CV writer's job is to reword, reorganize, emphasize, and present information in the best possible light. This is NORMAL and EXPECTED.
+
+ALLOWED (do NOT flag these):
+- Rewording, rephrasing, and using stronger/more executive language
+- Reorganizing sections and reordering bullet points
+- Summarizing or combining related experiences
+- Inferring closely related skills from context (e.g., if someone managed cloud migrations, listing "Cloud Strategy" is reasonable)
+- Rounding or approximating numbers (e.g., "~50 people" → "50+ professionals")
+- Adding section headings or structural elements
+- Emphasizing certain achievements over others
+- Using industry-standard terminology to describe existing experience
+
+ONLY flag issues where:
+- Entirely fabricated skills/technologies are added with NO basis in any source material
+- Job titles or company names are materially changed (minor formatting is fine)
+- Employment dates are significantly altered
+- Completely new work experiences or qualifications are invented from scratch
+- Achievements contain specific fabricated metrics (e.g., inventing "$5M savings" when no financial figures exist in the source)
 
 Respond with a JSON object containing:
 - "valid": true if no issues found, false otherwise
@@ -73,17 +86,32 @@ def parse_validation_result(result: str | ValidationResult) -> ValidationResult:
     if isinstance(result, ValidationResult):
         return result
 
-    # Try to parse as JSON if it's a string
-    try:
-        # Handle case where result might be wrapped in markdown code block
-        text = result.strip()
-        if text.startswith("```"):
-            # Remove markdown code block
-            lines = text.split("\n")
-            text = "\n".join(lines[1:-1]) if lines[-1].strip() == "```" else "\n".join(lines[1:])
+    text = result.strip()
 
+    # Try to extract JSON from markdown code block anywhere in the text
+    code_block_match = re.search(r"```(?:json)?\s*\n?(.*?)\n?\s*```", text, re.DOTALL)
+    if code_block_match:
+        try:
+            data = json.loads(code_block_match.group(1).strip())
+            return ValidationResult(**data)
+        except (json.JSONDecodeError, TypeError, ValueError):
+            pass
+
+    # Try to parse the whole text as JSON
+    try:
         data = json.loads(text)
         return ValidationResult(**data)
     except (json.JSONDecodeError, TypeError, ValueError):
-        # If parsing fails, assume there are issues
-        return ValidationResult(valid=False, issues=[f"Failed to parse validation result: {result}"])
+        pass
+
+    # Try to find a JSON object anywhere in the text
+    json_match = re.search(r"\{[^{}]*\"valid\"\s*:\s*(true|false)[^{}]*\}", text)
+    if json_match:
+        try:
+            data = json.loads(json_match.group(0))
+            return ValidationResult(**data)
+        except (json.JSONDecodeError, TypeError, ValueError):
+            pass
+
+    # If all parsing fails, assume there are issues
+    return ValidationResult(valid=False, issues=[f"Failed to parse validation result: {result}"])

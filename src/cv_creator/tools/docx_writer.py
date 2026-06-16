@@ -1,10 +1,14 @@
 """DOCX generation tool using python-docx with BeautifulSoup HTML parsing."""
 
+import re
 from pathlib import Path
 from typing import Annotated
 
 from agent_framework import ai_function
 from bs4 import BeautifulSoup, NavigableString, Tag
+
+_URL_RE = re.compile(r'(https?://[^\s<>,;]+)')
+
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
@@ -84,15 +88,23 @@ def _add_inline_runs(paragraph, element, bold=False, italic=False, font_name=Non
         if isinstance(child, NavigableString):
             text = str(child)
             if text:
-                run = paragraph.add_run(text)
-                run.bold = bold
-                run.italic = italic
-                if font_name:
-                    run.font.name = font_name
-                if font_size:
-                    run.font.size = font_size
-                if color:
-                    run.font.color.rgb = color
+                # Split text on bare URLs and create hyperlinks for them
+                parts = _URL_RE.split(text)
+                for part in parts:
+                    if not part:
+                        continue
+                    if _URL_RE.match(part):
+                        _add_hyperlink(paragraph, part, part)
+                    else:
+                        run = paragraph.add_run(part)
+                        run.bold = bold
+                        run.italic = italic
+                        if font_name:
+                            run.font.name = font_name
+                        if font_size:
+                            run.font.size = font_size
+                        if color:
+                            run.font.color.rgb = color
         elif isinstance(child, Tag):
             if child.name == "br":
                 run = paragraph.add_run()
@@ -289,6 +301,21 @@ def _process_element(document, element):
                 run.font.color.rgb = COLOR_MUTED_BLUE
                 run.font.name = "Arial"
                 run.font.size = Pt(9)
+        elif "education-entry" in classes:
+            # Render education entries with tight spacing and keep together
+            start_idx = len(document.paragraphs)
+            for child in element.children:
+                _process_element(document, child)
+            # Tighten spacing on paragraphs added by this entry
+            for p in document.paragraphs[start_idx:]:
+                p.paragraph_format.space_after = Pt(1)
+                p.paragraph_format.space_before = Pt(0)
+                # Keep with next to prevent page break inside entry
+                p.paragraph_format.keep_with_next = True
+            # Last paragraph of the entry can break
+            if len(document.paragraphs) > start_idx:
+                document.paragraphs[-1].paragraph_format.keep_with_next = False
+                document.paragraphs[-1].paragraph_format.space_after = Pt(6)
         else:
             for child in element.children:
                 _process_element(document, child)

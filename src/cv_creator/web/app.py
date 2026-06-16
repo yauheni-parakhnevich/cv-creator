@@ -1,12 +1,13 @@
 """FastAPI application factory for CV Creator web app."""
 
 import asyncio
+import importlib.metadata
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 from cv_creator.web.database import init_db
@@ -35,11 +36,22 @@ async def lifespan(app: FastAPI):
     logger.info("CV Creator web app stopped")
 
 
+def _get_version() -> str:
+    try:
+        return importlib.metadata.version("cv-creator")
+    except importlib.metadata.PackageNotFoundError:
+        return "dev"
+
+
 def create_app(use_lifespan: bool = True) -> FastAPI:
     """Create and configure the FastAPI application."""
-    app = FastAPI(title="CV Creator", version="0.3.0", lifespan=lifespan if use_lifespan else None)
+    app = FastAPI(title="CV Creator", version=_get_version(), lifespan=lifespan if use_lifespan else None)
     app.include_router(router)
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+    @app.get("/api/version")
+    async def version():
+        return PlainTextResponse(app.version)
 
     @app.get("/")
     async def index():

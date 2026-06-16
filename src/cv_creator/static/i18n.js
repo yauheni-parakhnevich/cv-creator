@@ -177,4 +177,11 @@ function initLangSelector() {
   const title = document.getElementById("app-title");
   if (title) title.textContent = t("appTitle");
   document.title = t("appTitle");
+  // Load version
+  const versionEl = document.getElementById("app-version");
+  if (versionEl) {
+    fetch("/api/version").then(r => r.text()).then(v => {
+      versionEl.textContent = `v${v}`;
+    }).catch(() => {});
+  }
 }

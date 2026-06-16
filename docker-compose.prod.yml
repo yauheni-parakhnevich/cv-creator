@@ -1,6 +1,6 @@
 services:
   cv-creator-web:
-    image: cv-creator-web:latest
+    image: yauheniparakhnevich/yp-repo:cv-creator-web
     ports:
       - "8952:8000"
     volumes:

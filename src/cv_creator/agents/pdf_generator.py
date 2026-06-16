@@ -86,7 +86,7 @@ Steps:
 
 {sections}
 
-4. FORMATTING RULES:
+4. FORMATTING RULES FOR EXPERIENCE:
    - Format each experience role using this EXACT HTML structure:
      <div class="role-header">
        <span class="role-title">Job Title</span>
@@ -101,7 +101,21 @@ Steps:
    - Avoid jargon; use clear business language
    - Do not allow experience to be partially on one page and partially on another - keep each role together
 
-5. Use the {tool_name} tool to create the final {fmt_upper}
+5. FORMATTING RULES FOR EDUCATION:
+   - Format each education entry as a compact block using this EXACT HTML structure:
+     <div class="education-entry">
+       <div class="role-header">
+         <span class="role-title">Degree / Certification Name</span>
+         <span class="role-date">Date or Date Range</span>
+       </div>
+       <p class="company">Institution Name, Location</p>
+       <p>Grade/details if any</p>
+     </div>
+   - Keep education entries compact — no excessive spacing between entries.
+   - Group related details (grade, subjects) directly under the institution line.
+   - Do NOT use plain text pipes (|) to separate degree, institution, and dates.
+
+6. Use the {tool_name} tool to create the final {fmt_upper}
 
 {closing}"""
 
