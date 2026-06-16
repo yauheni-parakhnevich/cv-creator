@@ -33,7 +33,7 @@ scp_cmd .env "${SSH_TARGET}:~/${REMOTE_DIR}/.env"
 
 # Pull latest image and restart on remote
 echo "Pulling and starting services on ${REMOTE_HOST}..."
-ssh_cmd "cd ~/${REMOTE_DIR} && docker compose pull && docker compose down && docker compose up -d"
+ssh_cmd "cd ~/${REMOTE_DIR} && docker compose pull && docker compose down --remove-orphans && docker compose up -d --remove-orphans"
 
 echo ""
 echo "Deployed! Service available at http://${REMOTE_HOST}:8952"
