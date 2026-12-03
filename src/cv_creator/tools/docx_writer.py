@@ -6,9 +6,6 @@ from typing import Annotated
 
 from agent_framework import ai_function
 from bs4 import BeautifulSoup, NavigableString, Tag
-
-_URL_RE = re.compile(r'(https?://[^\s<>,;]+)')
-
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
@@ -16,6 +13,8 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 from pydantic import Field
+
+_URL_RE = re.compile(r'(https?://[^\s<>,;]+)')
 
 # Color constants matching the CSS template
 COLOR_DARK_NAVY = RGBColor(0x0D, 0x1B, 0x2A)  # #0d1b2a - headings/strong
