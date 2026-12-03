@@ -145,3 +145,8 @@ ruff check .
 # Run tests with coverage
 pytest tests/ --cov=cv_creator --cov-report=term-missing
 ```
+
+## Deployment
+
+Merging to `main` builds `ghcr.io/yauheni-parakhnevich/cv-creator` (workflow `image`, after `CI` passes). Renovate then
+updates `stacks/cv-creator` in the private `home-gitops` repo, and the home server deploys it automatically.
